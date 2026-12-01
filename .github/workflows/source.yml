@@ -1,0 +1,39 @@
+name: Публикация студенческого шаблона
+
+on:
+  push:
+    branches: [source]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-student-template
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    needs: tests
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Обновить main без файлов решения
+        run: |
+          git fetch origin refs/heads/main
+          parent=$(git rev-parse FETCH_HEAD)
+          git rm -- Решение/database.sql Решение/erd.pdf
+          tree=$(git write-tree)
+          if [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then
+            echo "Шаблон уже актуален"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -p "$parent" -m "Обновить студенческий шаблон")
+          git push origin "$commit:refs/heads/main"

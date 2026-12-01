@@ -1,6 +1,7 @@
 name: Автотесты демоэкзамена
 
 on:
+  workflow_call:
   push:
     branches: [main]
 
