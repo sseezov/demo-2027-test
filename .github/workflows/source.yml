@@ -22,10 +22,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Обновить main без файлов решения
+      - name: Пересоздать main без файлов решения
         run: |
-          git rm -- Решение/database.sql Решение/erd.pdf
+          git checkout --orphan student-template HEAD
+          git rm -f -- Решение/database.sql Решение/erd.pdf
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          commit=$(git commit-tree "$tree" -p "$parent" -m "Обновить студенческий шаблон")
-          git push origin "$commit:refs/heads/main"
+          git commit -m "Обновить студенческий шаблон"
+          git push --force origin HEAD:refs/heads/main
