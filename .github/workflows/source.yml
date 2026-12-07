@@ -26,6 +26,13 @@ jobs:
         run: |
           git checkout --orphan student-template HEAD
           git rm -f -- Решение/database.sql Решение/erd.pdf
+          git rm -rf -- Решение/static/catalog
+          mkdir -p Решение/static
+          touch Решение/static/.gitkeep
+          : > Решение/templates/index.html
+          : > Решение/config/views.py
+          echo 'urlpatterns = []' > Решение/config/urls.py
+          git add .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Обновить студенческий шаблон"
