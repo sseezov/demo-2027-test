@@ -1,4 +1,4 @@
-.PHONY: install test test-module1
+.PHONY: install dev test test-module1
 
 # Предпочитаем PostgreSQL 18 для дампов pgAdmin из экзаменационной среды.
 PG18_DIRS := /Library/PostgreSQL/18/bin /opt/homebrew/opt/postgresql@18/bin /usr/local/opt/postgresql@18/bin /usr/lib/postgresql/18/bin
@@ -21,3 +21,6 @@ test:
 
 test-module1:
 	PATH="$(PG_BINDIR):$$PATH" sh ../tests/run.sh module1
+
+dev:
+	.venv/bin/python manage.py runserver
