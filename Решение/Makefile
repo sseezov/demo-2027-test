@@ -15,6 +15,7 @@ install:
 		echo "Установите PostgreSQL с утилитами initdb, pg_ctl и psql" >&2; exit 1; \
 	fi
 	npm --prefix ../tests ci
+	cd ../tests && npx playwright install chromium --only-shell
 
 test:
 	PATH="$(PG_BINDIR):$$PATH" sh ../tests/run.sh
@@ -24,3 +25,7 @@ test-module1:
 
 dev:
 	.venv/bin/python manage.py runserver
+
+.PHONY: test-module2
+test-module2:
+	PATH="$(PG_BINDIR):$$PATH" sh ../tests/run.sh module2

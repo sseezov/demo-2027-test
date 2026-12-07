@@ -12,9 +12,8 @@ function sql(database, input) {
 }
 
 // Каждый тест получает собственную базу внутри временного сервера.
-export function loadSolution() {
+export function loadSolution(database = 'exam_' + randomUUID().replaceAll('-', '')) {
   const dump = readFileSync(new URL('../../Решение/database.sql', import.meta.url), 'utf8');
-  const database = 'exam_' + randomUUID().replaceAll('-', '');
   sql('postgres', 'CREATE DATABASE ' + database);
   sql(database, dump);
   return query => sql(database, query);
