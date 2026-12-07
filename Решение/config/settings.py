@@ -26,3 +26,4 @@ TEMPLATES = [
 DATABASES = {"default": env.db("DATABASE_URL")}
 LANGUAGE_CODE = "ru"
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]

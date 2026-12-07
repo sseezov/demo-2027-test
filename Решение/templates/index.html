@@ -3,9 +3,41 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title }}</title>
+    <title>Каталог товаров «Чудо Обувь»</title>
+    <link rel="icon" href="{{ static_url }}catalog/favicon.ico">
+    <link rel="stylesheet" href="{{ static_url }}catalog/catalog.css">
 </head>
 <body>
-    <h1>{{ title }}</h1>
+    <header class="catalog-header">
+        <img src="{{ static_url }}catalog/logo.png" alt="Чудо Обувь">
+        <h1>Каталог товаров «Чудо Обувь»</h1>
+    </header>
+    <main>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Категория</th>
+                        <th scope="col">Подкатегория</th>
+                        <th scope="col">Производитель</th>
+                        <th scope="col">Состав</th>
+                        <th scope="col">Цена, ₽</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        {% for value in product %}
+                        <td>{{ value if value is not none else '—' }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">Товаров пока нет</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
 </body>
 </html>
