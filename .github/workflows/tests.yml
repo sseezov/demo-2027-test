@@ -30,4 +30,5 @@ jobs:
           cd tests
           npx playwright install --with-deps chromium --only-shell
       - name: Проверить решение
-        run: sh tests/run.sh
+        working-directory: tests
+        run: npm test
