@@ -31,7 +31,7 @@ jobs:
           touch Решение/static/.gitkeep
           : > Решение/templates/index.html
           : > Решение/config/views.py
-          echo 'urlpatterns = []' > Решение/config/urls.py
+          sed -i '/views.products/d' Решение/config/urls.py
           git add .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

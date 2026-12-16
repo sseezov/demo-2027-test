@@ -1,34 +1,7 @@
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
-import { test as base, expect } from '@playwright/test';
-import { loadSolution } from '../module1/postgres.js';
+import { expect } from '@playwright/test';
+import { test } from '../catalog.js';
 
 const title = 'Каталог товаров «Чудо Обувь»';
-
-const test = base.extend({
-  catalog: [async ({}, use) => {
-    const database = 'catalog_' + process.pid;
-    const query = loadSolution(database);
-    const solution = fileURLToPath(new URL('../../Решение/', import.meta.url));
-    const server = spawn('./.venv/bin/python', ['../tests/module2/serve.py'], {
-      cwd: solution,
-      env: { ...process.env, DATABASE_URL: `postgresql://exam@/${database}?host=${process.env.EXAM_POSTGRES_SOCKET}` },
-      stdio: ['ignore', 'pipe', 'inherit'],
-    });
-    const stopped = once(server, 'exit');
-    try {
-      const lines = createInterface({ input: server.stdout });
-      const { value: url } = await lines[Symbol.asyncIterator]().next();
-      if (!url) throw new Error('Django завершился до запуска страницы каталога');
-      await use({ url, query });
-    } finally {
-      server.kill();
-      await stopped;
-    }
-  }, { scope: 'worker' }],
-});
 
 test.describe('Модуль 2. Главная страница каталога', () => {
   test.beforeEach(async ({ page, catalog }) => {
@@ -53,6 +26,7 @@ test.describe('Модуль 2. Главная страница каталога'
 
   test('Все товары и их цены из базы', async ({ page, catalog }) => {
     const products = JSON.parse(catalog.query('SELECT json_agg(p) FROM products p'));
+    await expect(page.getByRole('article')).toHaveCount(products.length);
     const cards = await page.getByRole('article').allTextContents();
     const normalize = text => text.trim().replace(/\s+/g, ' ');
     // Находим поля по контрольному товару: имена столбцов в дампах могут различаться.
@@ -69,25 +43,7 @@ test.describe('Модуль 2. Главная страница каталога'
         columns.map(key => product[key] ?? '—');
       return normalize(`${production} | ${name} Категория: ${category} Подкатегория: ${subcategory} Состав: ${materials} ${price} ₽`);
     });
-    const details = cards.map(text => normalize(text.replace(/Количество:\s*(много|мало)/i, '')));
-    expect(details.sort()).toEqual(expected.sort());
-  });
-
-  test('Количество по всем размерам и подсветка остатков', async ({ page }) => {
-    const red = 'rgb(255, 128, 128)';
-    for (const [name, quantity] of [
-      ['Туфли из натуральной кожи', 3],
-      ['Кроссовки детские «Гонщик» экокожа', 4],
-      ['Кроссовки «Стиль и комфорт»', 6],
-    ]) {
-      const card = page.getByRole('article').filter({ hasText: name });
-      await expect(card).toContainText(quantity > 5 ? 'много' : 'мало');
-      if (quantity <= 3) {
-        await expect(card).toHaveCSS('background-color', red);
-      } else {
-        await expect(card).not.toHaveCSS('background-color', red);
-      }
-    }
+    expect(cards.map(normalize).sort()).toEqual(expected.sort());
   });
 
   test('Шрифт и цвета каталога', async ({ page }) => {

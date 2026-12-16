@@ -61,3 +61,23 @@ main {
     white-space: nowrap;
     font-weight: bold;
 }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.filters input {
+    flex: 1;
+    min-width: 0;
+}
+
+.filters input,
+.filters select {
+    font: inherit;
+    padding: .5rem;
+    border: 1px solid #70b2af;
+    background: white;
+}
