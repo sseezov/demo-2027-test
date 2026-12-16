@@ -20,6 +20,10 @@ function createCard(product) {
     card.querySelector('.subcategory').textContent = product.subcategory || '—'
     card.querySelector('.materials').textContent = product.materials || '—'
     card.querySelector('.product-price').textContent = (product.price_in_rubles ?? '—') + ' ₽'
+    const details = card.querySelector('details')
+    details.ontoggle = () => {
+        if (details.open) setupQuantity(details, product)
+    }
     return card
 }
 
@@ -58,3 +62,53 @@ async function loadProducts() {
 loadProducts().catch(() => {
     empty.textContent = 'Не удалось загрузить товары. Обновите страницу.'
 })
+
+let stock
+
+async function setupQuantity(details, product) {
+    const status = details.querySelector('p')
+    const form = details.querySelector('form')
+    const size = form.querySelector('select')
+    const quantity = form.querySelector('input')
+    const total = form.querySelector('output')
+
+    details.ontoggle = null
+    try {
+        if (!stock) {
+            const response = await fetch('/api/stock/')
+            if (!response.ok) throw new Error(response.status)
+            stock = await response.json()
+        }
+    } catch {
+        details.ontoggle = () => {
+            if (details.open) setupQuantity(details, product)
+        }
+        status.textContent = 'Не удалось загрузить размеры. Закройте и снова откройте выбор размера.'
+        return
+    }
+
+    const sizes = stock.filter(item => item.name.trim() === product.name.trim().replaceAll('\u00a0', ' ')
+        && item.production === product.production)
+    if (!sizes.length) {
+        status.textContent = 'Доступные размеры не найдены.'
+        return
+    }
+
+    for (const item of sizes) {
+        size.add(new Option(item.size, item.size))
+    }
+    form.hidden = false
+    status.textContent = 'Выберите размер, чтобы узнать остаток.'
+    size.onchange = () => {
+        const item = sizes.find(item => item.size === size.value)
+        quantity.max = item ? item.available_quantity : ''
+        status.textContent = item ? 'Доступно пар: ' + quantity.max : 'Выберите размер.'
+    }
+    form.oninput = () => {
+        total.textContent = ''
+    }
+    form.onsubmit = event => {
+        event.preventDefault()
+        total.textContent = 'Стоимость: ' + quantity.value * product.price_in_rubles + ' ₽'
+    }
+}

@@ -37,6 +37,22 @@
                     <p>Состав: <span class="materials"></span></p>
                 </div>
                 <p class="product-price"></p>
+                <details>
+                    <summary>Выбрать размер и количество</summary>
+                    <p role="status">Загрузка размеров…</p>
+                    <form hidden>
+                        <label>Размер
+                            <select required>
+                                <option value="">Выберите размер</option>
+                            </select>
+                        </label>
+                        <label>Количество пар
+                            <input type="number" min="1" step="1" required value="1">
+                        </label>
+                        <button>Рассчитать стоимость</button>
+                        <output></output>
+                    </form>
+                </details>
             </article>
         </template>
     </main>

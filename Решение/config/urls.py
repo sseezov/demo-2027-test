@@ -11,5 +11,6 @@ def home(request):
 
 urlpatterns = [
     path("", home, name="home"),
+    path("api/stock/", views.stock),
     path("api/products/", views.products),
 ]

@@ -27,7 +27,9 @@ test.describe('Модуль 2. Главная страница каталога'
   test('Все товары и их цены из базы', async ({ page, catalog }) => {
     const products = JSON.parse(catalog.query('SELECT json_agg(p) FROM products p'));
     await expect(page.getByRole('article')).toHaveCount(products.length);
-    const cards = await page.getByRole('article').allTextContents();
+    const cards = await page.getByRole('article').evaluateAll(cards => cards.map(card =>
+      card.innerText.split('Выбрать размер и количество')[0]
+    ));
     const normalize = text => text.trim().replace(/\s+/g, ' ');
     // Находим поля по контрольному товару: имена столбцов в дампах могут различаться.
     const reference = ['Кроссовки детские «Звёздочка» экокожа', 'Детская обувь', 'Кроссовки',

@@ -81,3 +81,23 @@ main {
     border: 1px solid #70b2af;
     background: white;
 }
+
+.product details {
+    grid-column: 1 / -1;
+}
+
+.product summary {
+    cursor: pointer;
+}
+
+.product form:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .5rem;
+}
+
+.product input {
+    width: 5rem;
+}

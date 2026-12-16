@@ -30,3 +30,25 @@ test('Модуль 3. Поиск, категория и сортировка р�
   await search.clear();
   await expect(cards).toHaveCount(total);
 });
+
+test('Размер обязателен, количество ограничено остатком', async ({ page, catalog }) => {
+  await page.goto(catalog.url);
+  const card = page.getByRole('article').filter({ hasText: 'Звёздочка' });
+  await card.locator('summary').click();
+  const calculate = card.getByRole('button');
+  const quantity = card.getByRole('spinbutton');
+  const total = card.locator('output');
+  await calculate.click();
+  await expect(total).toBeEmpty();
+  await card.getByRole('combobox').selectOption('20');
+  for (const value of ['', '0', '-1', '1.5', '21']) {
+    await quantity.fill(value);
+    await calculate.click();
+    await expect(total).toBeEmpty();
+  }
+  await quantity.fill('20');
+  await calculate.click();
+  await expect(total).toHaveText('Стоимость: 43800 ₽');
+  await quantity.fill('1');
+  await expect(total).toBeEmpty();
+});
