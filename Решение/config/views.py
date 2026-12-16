@@ -15,6 +15,12 @@ def home(request):
             ORDER BY id
         """)
         rows = cursor.fetchall()
+        cursor.execute("""
+            SELECT name, SUM(available_quantity)
+            FROM "Stock_items"
+            GROUP BY name
+        """)
+        stock = dict(cursor.fetchall())
 
     products = []
     for name, category, subcategory, production, materials, price, image in rows:
@@ -22,6 +28,7 @@ def home(request):
         image_path = "catalog/picture.png"
         if filename and (PRODUCT_IMAGES / filename).is_file():
             image_path = f"catalog/products/{filename}"
-        products.append((name, category, subcategory, production, materials, price, image_path))
+        quantity = stock.get(name, 0)
+        products.append((name, category, subcategory, production, materials, price, image_path, quantity))
 
     return render(request, "index.html", {"products": products, "static_url": settings.STATIC_URL})

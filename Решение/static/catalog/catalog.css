@@ -38,6 +38,10 @@ main {
     border: 1px solid #70b2af;
 }
 
+.low-stock {
+    background-color: #ff8080;
+}
+
 .product-image {
     width: 7rem;
     aspect-ratio: 4 / 3;

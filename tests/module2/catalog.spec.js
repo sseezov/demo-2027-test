@@ -69,7 +69,25 @@ test.describe('Модуль 2. Главная страница каталога'
         columns.map(key => product[key] ?? '—');
       return normalize(`${production} | ${name} Категория: ${category} Подкатегория: ${subcategory} Состав: ${materials} ${price} ₽`);
     });
-    expect(cards.map(normalize).sort()).toEqual(expected.sort());
+    const details = cards.map(text => normalize(text.replace(/Количество:\s*(много|мало)/i, '')));
+    expect(details.sort()).toEqual(expected.sort());
+  });
+
+  test('Количество по всем размерам и подсветка остатков', async ({ page }) => {
+    const red = 'rgb(255, 128, 128)';
+    for (const [name, quantity] of [
+      ['Туфли из натуральной кожи', 3],
+      ['Кроссовки детские «Гонщик» экокожа', 4],
+      ['Кроссовки «Стиль и комфорт»', 6],
+    ]) {
+      const card = page.getByRole('article').filter({ hasText: name });
+      await expect(card).toContainText(quantity > 5 ? 'много' : 'мало');
+      if (quantity <= 3) {
+        await expect(card).toHaveCSS('background-color', red);
+      } else {
+        await expect(card).not.toHaveCSS('background-color', red);
+      }
+    }
   });
 
   test('Шрифт и цвета каталога', async ({ page }) => {

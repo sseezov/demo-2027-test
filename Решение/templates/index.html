@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Каталог товаров «Чудо Обувь»</title>
     <link rel="icon" href="{{ static_url }}catalog/favicon.ico">
-    <link rel="stylesheet" href="{{ static_url }}catalog/catalog.css?v=3">
+    <link rel="stylesheet" href="{{ static_url }}catalog/catalog.css?v=4">
 </head>
 <body>
     <header class="catalog-header">
@@ -13,13 +13,14 @@
         <h1>Каталог товаров «Чудо Обувь»</h1>
     </header>
     <main>
-        {% for name, category, subcategory, production, materials, price, image_path in products %}
-        <article class="product">
+        {% for name, category, subcategory, production, materials, price, image_path, quantity in products %}
+        <article class="product{% if quantity <= 3 %} low-stock{% endif %}">
             <img class="product-image" src="{{ static_url }}{{ image_path }}" alt="Фото товара">
             <div>
                 <h2>{{ production or '—' }} | {{ name or '—' }}</h2>
                 <p>Категория: <span>{{ category or '—' }}</span></p>
                 <p>Подкатегория: <span>{{ subcategory or '—' }}</span></p>
+                <p>Количество: {{ 'много' if quantity > 5 else 'мало' }}</p>
                 <p>Состав: {{ materials or '—' }}</p>
             </div>
             <p class="product-price">{{ price if price is not none else '—' }} ₽</p>
