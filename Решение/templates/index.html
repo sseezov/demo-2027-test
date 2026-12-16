@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Каталог товаров «Чудо Обувь»</title>
     <link rel="icon" href="{{ static_url }}catalog/favicon.ico">
-    <link rel="stylesheet" href="{{ static_url }}catalog/catalog.css">
+    <link rel="stylesheet" href="{{ static_url }}catalog/catalog.css?v=3">
 </head>
 <body>
     <header class="catalog-header">
@@ -13,31 +13,20 @@
         <h1>Каталог товаров «Чудо Обувь»</h1>
     </header>
     <main>
-        <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Название</th>
-                        <th scope="col">Категория</th>
-                        <th scope="col">Подкатегория</th>
-                        <th scope="col">Производитель</th>
-                        <th scope="col">Состав</th>
-                        <th scope="col">Цена, ₽</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for product in products %}
-                    <tr>
-                        {% for value in product %}
-                        <td>{{ value if value is not none else '—' }}</td>
-                        {% endfor %}
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="6">Товаров пока нет</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        {% for name, category, subcategory, production, materials, price, image_path in products %}
+        <article class="product">
+            <img class="product-image" src="{{ static_url }}{{ image_path }}" alt="Фото товара">
+            <div>
+                <h2>{{ production or '—' }} | {{ name or '—' }}</h2>
+                <p>Категория: <span>{{ category or '—' }}</span></p>
+                <p>Подкатегория: <span>{{ subcategory or '—' }}</span></p>
+                <p>Состав: {{ materials or '—' }}</p>
+            </div>
+            <p class="product-price">{{ price if price is not none else '—' }} ₽</p>
+        </article>
+        {% else %}
+        <p>Товаров пока нет</p>
+        {% endfor %}
     </main>
 </body>
 </html>

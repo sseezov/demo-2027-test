@@ -6,7 +6,6 @@ import { test as base, expect } from '@playwright/test';
 import { loadSolution } from '../module1/postgres.js';
 
 const title = 'Каталог товаров «Чудо Обувь»';
-const headings = ['Название', 'Категория', 'Подкатегория', 'Производитель', 'Состав', 'Цена, ₽'];
 
 const test = base.extend({
   catalog: [async ({}, use) => {
@@ -45,23 +44,17 @@ test.describe('Модуль 2. Главная страница каталога'
     await expect(page.getByRole('banner').getByText(title, { exact: true })).toBeVisible();
   });
 
-  test('Столбцы каталога', async ({ page }) => {
-    const cells = page.getByRole('table').getByRole('row').first().locator(':scope > :is(td, th)');
-    await expect(cells).toHaveText(headings, { useInnerText: true });
-  });
-
   test('Категории обуви', async ({ page }) => {
-    const table = page.getByRole('table');
+    const cards = page.getByRole('article');
     for (const category of ['Детская обувь', 'Женская обувь', 'Мужская обувь']) {
-      await expect(table.getByText(category, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+      await expect(cards.getByText(category, { exact: true }).first()).toBeVisible();
     }
   });
 
   test('Все товары и их цены из базы', async ({ page, catalog }) => {
     const products = JSON.parse(catalog.query('SELECT json_agg(p) FROM products p'));
-    const rows = await page.getByRole('table').getByRole('row').evaluateAll(rows =>
-      rows.slice(1).map(row => Array.from(row.cells, cell => cell.innerText.trim().replace(/\s+/g, ' ')))
-    );
+    const cards = await page.getByRole('article').allTextContents();
+    const normalize = text => text.trim().replace(/\s+/g, ' ');
     // Находим поля по контрольному товару: имена столбцов в дампах могут различаться.
     const reference = ['Кроссовки детские «Звёздочка» экокожа', 'Детская обувь', 'Кроссовки',
       'Малыш-Спорт', 'Верх — экокожа (полиуретан на хлопковой основе), подкладка — хлопок 100%, подошва — ПВХ', '2190'];
@@ -71,18 +64,18 @@ test.describe('Модуль 2. Главная страница каталога'
       Object.keys(sample).find(key => String(sample[key]).trim() === value)
     );
     expect(columns).not.toContain(undefined);
-    const expected = products.map(product =>
-      columns.map(key => String(product[key] ?? '—').trim().replace(/\s+/g, ' '))
-    );
-    expect(rows.map(row => JSON.stringify(row)).sort()).toEqual(
-      expected.map(row => JSON.stringify(row)).sort()
-    );
+    const expected = products.map(product => {
+      const [name, category, subcategory, production, materials, price] =
+        columns.map(key => product[key] ?? '—');
+      return normalize(`${production} | ${name} Категория: ${category} Подкатегория: ${subcategory} Состав: ${materials} ${price} ₽`);
+    });
+    expect(cards.map(normalize).sort()).toEqual(expected.sort());
   });
 
   test('Шрифт и цвета каталога', async ({ page }) => {
     const header = page.getByRole('banner');
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(page.getByRole('table')).toHaveCSS('font-family', /^["']?Calibri\b/i);
+    await expect(page.getByRole('article').first()).toHaveCSS('font-family', /^["']?Calibri\b/i);
     await expect(header).toHaveCSS('background-color', 'rgb(210, 246, 231)');
     await expect(header).toHaveCSS('border-bottom-color', 'rgb(112, 178, 175)');
   });

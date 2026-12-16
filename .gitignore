@@ -4,3 +4,4 @@ test-results/
 .venv/
 .env
 __pycache__/
+AGENTS.md
