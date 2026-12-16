@@ -74,9 +74,11 @@ main {
     min-width: 0;
 }
 
-.filters input,
-.filters select {
+input,
+select,
+button {
     font: inherit;
+    color: inherit;
     padding: .5rem;
     border: 1px solid #70b2af;
     background: white;
@@ -88,6 +90,8 @@ main {
 
 .product summary {
     cursor: pointer;
+    font-weight: bold;
+    margin-bottom: .25rem;
 }
 
 .product form:not([hidden]) {
@@ -100,4 +104,13 @@ main {
 
 .product input {
     width: 5rem;
+}
+
+.product button {
+    background: #d2f6e7;
+    cursor: pointer;
+}
+
+.product button:hover {
+    background: #70b2af;
 }
